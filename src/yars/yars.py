@@ -45,11 +45,14 @@ class YARS:
             response = self.session.get(url, params=params, timeout=self.timeout)
             response.raise_for_status()
             logging.info("Search request successful")
-        except Exception as e:
-            if response.status_code != 200:
-                logging.info("Search request unsuccessful due to: %s", e)
-                print(f"Failed to fetch search results: {response.status_code}")
-                return []
+        except requests.exceptions.HTTPError as e:
+            logging.error("Search request failed with status %d: %s", e.response.status_code, e)
+            print(f"Failed to fetch search results: {e.response.status_code}")
+            return []
+        except requests.exceptions.RequestException as e:
+            logging.error("Search request failed: %s", e)
+            print(f"Failed to fetch search results: {e}")
+            return []
 
         data = response.json()
         results = []
@@ -89,12 +92,15 @@ class YARS:
         try:
             response = self.session.get(url, timeout=self.timeout)
             response.raise_for_status()
-            logging.info("Post details request successful : %s", url)
-        except Exception as e:
-            logging.info("Post details request unsccessful: %e", e)
-            if response.status_code != 200:
-                print(f"Failed to fetch post data: {response.status_code}")
-                return None
+            logging.info("Post details request successful: %s", url)
+        except requests.exceptions.HTTPError as e:
+            logging.error("Post details request failed with status %d: %s", e.response.status_code, e)
+            print(f"Failed to fetch post data: {e.response.status_code}")
+            return None
+        except requests.exceptions.RequestException as e:
+            logging.error("Post details request failed: %s", e)
+            print(f"Failed to fetch post data: {e}")
+            return None
 
         post_data = response.json()
         if not isinstance(post_data, list) or len(post_data) < 2:
@@ -146,13 +152,15 @@ class YARS:
                 )
                 response.raise_for_status()
                 logging.info("User data request successful")
-            except Exception as e:
-                logging.info("User data request unsuccessful: %s", e)
-                if response.status_code != 200:
-                    print(
-                        f"Failed to fetch data for user {username}: {response.status_code}"
-                    )
-                    break
+            except requests.exceptions.HTTPError as e:
+                logging.error("User data request failed with status %d: %s", e.response.status_code, e)
+                print(f"Failed to fetch data for user {username}: {e.response.status_code}")
+                break
+            except requests.exceptions.RequestException as e:
+                logging.error("User data request failed: %s", e)
+                print(f"Failed to fetch data for user {username}: {e}")
+                break
+
             try:
                 data = response.json()
             except ValueError:
@@ -257,13 +265,14 @@ class YARS:
                 response = self.session.get(url, params=params, timeout=self.timeout)
                 response.raise_for_status()
                 logging.info("Subreddit/user posts request successful")
-            except Exception as e:
-                logging.info("Subreddit/user posts request unsuccessful: %s", e)
-                if response.status_code != 200:
-                    print(
-                        f"Failed to fetch posts for subreddit/user {subreddit}: {response.status_code}"
-                    )
-                    break
+            except requests.exceptions.HTTPError as e:
+                logging.error("Subreddit/user posts request failed with status %d: %s", e.response.status_code, e)
+                print(f"Failed to fetch posts for subreddit/user {subreddit}: {e.response.status_code}")
+                break
+            except requests.exceptions.RequestException as e:
+                logging.error("Subreddit/user posts request failed: %s", e)
+                print(f"Failed to fetch posts for subreddit/user {subreddit}: {e}")
+                break
 
             data = response.json()
             posts = data["data"]["children"]

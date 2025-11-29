@@ -50,6 +50,73 @@ YARS is a Python package designed to simplify the process of scraping Reddit for
    ```
    It'll setup the virtual env, install the necessary packages and run the ```example.py``` program.
 
+## Quick Start
+
+Here's a simple example to fetch the latest hot posts from a subreddit:
+
+```python
+from yars import YARS
+
+# Initialize the scraper (no API keys needed!)
+yars = YARS()
+
+# Fetch 5 hot posts from r/python
+posts = yars.fetch_subreddit_posts("python", limit=5, category="hot")
+
+# Print the results
+for post in posts:
+    print(f"Title: {post['title']}")
+    print(f"Score: {post['score']} | Comments: {post['num_comments']}")
+    print(f"Author: {post['author']}")
+    print("-" * 50)
+```
+
+Run it with:
+```bash
+uv run python your_script.py
+```
+
+### Using a Proxy (Recommended)
+
+To avoid IP bans when making many requests:
+
+```python
+yars = YARS(proxy="http://your-proxy:port")
+```
+
+## CLI Usage
+
+YARS includes a command-line interface for quick scraping without writing code:
+
+```bash
+# Fetch hot posts from a subreddit
+yars fetch python --limit 10
+
+# Fetch top posts from last week
+yars fetch python --limit 20 --category top --time week
+
+# Search Reddit
+yars search "machine learning" --limit 5
+
+# Search within a subreddit
+yars search-sub python "async await" --limit 10
+
+# Get post details and comments
+yars post https://www.reddit.com/r/python/comments/abc123/my_post/
+
+# Fetch user activity
+yars user spez --limit 10
+
+# Export to file
+yars fetch python --limit 100 --output posts.json
+yars fetch python --limit 100 --output posts.csv
+
+# Use a proxy
+yars fetch python --proxy http://your-proxy:port
+```
+
+Run `yars --help` or `yars <command> --help` for more options.
+
 ## Usage
 
 We will use the following Python script to demonstrate the functionality of the scraper. The script includes:

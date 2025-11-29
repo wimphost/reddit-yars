@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yars"
+version = "0.1.0"
+description = "Yet Another Reddit Scraper - Scrape Reddit without API keys"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "requests>=2.32.3",
+    "pygments>=2.18.0",
+    "typer>=0.9.0",
+]
+
+[project.scripts]
+yars = "yars.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]

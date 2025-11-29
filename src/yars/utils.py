@@ -6,6 +6,20 @@ import requests
 from urllib.parse import urlparse
 from pygments import formatters, highlight, lexers
 
+
+def _is_blocked_host(hostname):
+    """Check if hostname is blocked for SSRF protection."""
+    if not hostname:
+        return True
+    hostname = hostname.lower()
+    # Block localhost and loopback
+    if hostname in ("localhost", "127.0.0.1"):
+        return True
+    # Block .test TLD
+    if hostname.endswith(".test") or hostname == "test":
+        return True
+    return False
+
 logging.basicConfig(
     level=logging.INFO, filename="YARS.log", format="%(asctime)s - %(message)s"
 )
@@ -48,9 +62,14 @@ def display_results(results, title):
 
 def download_image(image_url, output_folder="images", session=None):
 
+    parsed_url = urlparse(image_url)
+    if _is_blocked_host(parsed_url.hostname):
+        logging.error("Blocked download from restricted host: %s", parsed_url.hostname)
+        return None
+
     os.makedirs(output_folder, exist_ok=True)
 
-    filename = os.path.basename(urlparse(image_url).path)
+    filename = os.path.basename(parsed_url.path)
     filepath = os.path.join(output_folder, filename)
 
     if session is None:
